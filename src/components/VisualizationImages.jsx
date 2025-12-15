@@ -44,7 +44,10 @@ const VisualizationImages = ({ images, title = "Saved Visualizations", loading =
       console.warn("VisualizationImages: Empty URL provided")
       return ""
     }
+    // If it's already a full URL (http/https), return as-is
     if (url.startsWith("http://") || url.startsWith("https://")) return url
+    // If it's a Vite-processed asset URL (starts with /assets/ or /src/), return as-is
+    if (url.startsWith("/assets/") || url.startsWith("/src/") || url.startsWith("/@/")) return url
     // If URL starts with /api, prepend base URL
     if (url.startsWith("/api/")) {
       const fullUrl = `${API_BASE_URL}${url}`

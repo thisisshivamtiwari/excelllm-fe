@@ -3,6 +3,16 @@ import { Button } from "@/components/ui/button"
 import { FiPlay, FiRefreshCw, FiCode, FiCheckCircle, FiAlertCircle, FiLoader } from "react-icons/fi"
 import PromptOptimizationVisualizations from "@/components/PromptOptimizationVisualizations"
 import VisualizationImages from "@/components/VisualizationImages"
+// Import local data files
+import promptEngineeringResults from "@/assets/visualizations/prompt_engineering/results/baseline_vs_enhanced_comparison.json"
+// Import visualization images
+import averageComparisonImg from "@/assets/visualizations/prompt_engineering/results/visualizations/average_comparison.png"
+import categoryComparisonImg from "@/assets/visualizations/prompt_engineering/results/visualizations/category_comparison.png"
+import componentComparisonImg from "@/assets/visualizations/prompt_engineering/results/visualizations/component_comparison.png"
+import improvementDistributionImg from "@/assets/visualizations/prompt_engineering/results/visualizations/improvement_distribution.png"
+import improvementHeatmapImg from "@/assets/visualizations/prompt_engineering/results/visualizations/improvement_heatmap.png"
+import overallComparisonImg from "@/assets/visualizations/prompt_engineering/results/visualizations/overall_comparison.png"
+import radarChartImg from "@/assets/visualizations/prompt_engineering/results/visualizations/radar_chart.png"
 
 const PromptEngineering = () => {
   const [isTesting, setIsTesting] = useState(false)
@@ -13,68 +23,39 @@ const PromptEngineering = () => {
   const [visualizationImages, setVisualizationImages] = useState([])
   const [loadingVisualizations, setLoadingVisualizations] = useState(false)
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api"
-
   useEffect(() => {
-    fetchResults()
-    fetchVisualizations()
+    loadLocalData()
   }, [])
 
-  const fetchVisualizations = async () => {
+  const loadLocalData = () => {
+    // Load results from local JSON file
+    try {
+      console.log("Loading prompt engineering results from local file:", promptEngineeringResults)
+      setResults(promptEngineeringResults)
+    } catch (error) {
+      console.error("Error loading prompt engineering results:", error)
+      setResults(null)
+    }
+
+    // Load visualization images
     setLoadingVisualizations(true)
     try {
-      const response = await fetch(`${API_BASE_URL}/visualizations/prompt-engineering/list?t=${Date.now()}`, {
-        cache: 'no-store',
-        headers: {
-          'Cache-Control': 'no-cache'
-        }
-      })
-      if (response.ok) {
-        const data = await response.json()
-        console.log("Prompt engineering visualizations:", data)
-        setVisualizationImages(data.images || [])
-      } else {
-        console.warn(`Failed to fetch visualizations: ${response.status} ${response.statusText}`)
-        setVisualizationImages([])
-      }
+      const images = [
+        { name: "Average Comparison", path: averageComparisonImg },
+        { name: "Category Comparison", path: categoryComparisonImg },
+        { name: "Component Comparison", path: componentComparisonImg },
+        { name: "Improvement Distribution", path: improvementDistributionImg },
+        { name: "Improvement Heatmap", path: improvementHeatmapImg },
+        { name: "Overall Comparison", path: overallComparisonImg },
+        { name: "Radar Chart", path: radarChartImg }
+      ]
+      console.log("Loaded prompt engineering visualizations:", images)
+      setVisualizationImages(images)
     } catch (error) {
-      console.error("Error fetching visualizations:", error)
+      console.error("Error loading visualization images:", error)
       setVisualizationImages([])
     } finally {
       setLoadingVisualizations(false)
-    }
-  }
-
-  const fetchResults = async () => {
-    try {
-      // Add cache-busting query parameter
-      const response = await fetch(`${API_BASE_URL}/prompt-engineering/results?t=${Date.now()}`, {
-        cache: 'no-store',
-        headers: {
-          'Cache-Control': 'no-cache'
-        }
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const data = await response.json()
-      console.log("Prompt engineering results data:", data)
-      // Handle both nested results and direct structure
-      // API returns {status: "success", results: {...}, report: {...}, detailed_results: [...]}
-      if (data.report || data.detailed_results) {
-        // Data is spread at top level, use it directly
-        setResults(data)
-      } else if (data.results && (data.results.report || data.results.detailed_results)) {
-        // Data is nested in results key
-        setResults(data.results)
-      } else if (data.results && Object.keys(data.results).length > 0) {
-        setResults(data.results)
-      } else {
-        setResults(null)
-      }
-    } catch (error) {
-      console.error("Error fetching results:", error)
-      setResults(null)
     }
   }
 
@@ -103,7 +84,7 @@ const PromptEngineering = () => {
         } else {
           setResults(null)
         }
-        fetchVisualizations() // Refresh visualizations after running
+        loadLocalData() // Refresh visualizations after running
       } else {
         setStatus("error")
         setMessage(data.message || "Prompt testing failed")
@@ -195,7 +176,7 @@ const PromptEngineering = () => {
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-semibold text-gray-100">Optimization Results</h2>
                   <button
-                    onClick={fetchResults}
+                    onClick={loadLocalData}
                     className="text-gray-400 hover:text-gray-100 transition-colors"
                     tabIndex={0}
                   >

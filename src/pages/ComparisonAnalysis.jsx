@@ -3,6 +3,15 @@ import { Button } from "@/components/ui/button"
 import { FiPlay, FiRefreshCw, FiTrendingUp, FiCheckCircle, FiAlertCircle, FiLoader } from "react-icons/fi"
 import ComparisonVisualizations from "@/components/ComparisonVisualizations"
 import VisualizationImages from "@/components/VisualizationImages"
+// Import local data files
+import comparisonResults from "@/assets/visualizations/enhanced_vs_baseline_vs_groundtruth/results/three_way_comparison.json"
+// Import visualization images
+import categoryComparisonImg from "@/assets/visualizations/enhanced_vs_baseline_vs_groundtruth/results/visualizations/category_comparison.png"
+import componentComparisonImg from "@/assets/visualizations/enhanced_vs_baseline_vs_groundtruth/results/visualizations/component_comparison.png"
+import gapAnalysisImg from "@/assets/visualizations/enhanced_vs_baseline_vs_groundtruth/results/visualizations/gap_analysis.png"
+import improvementDistributionImg from "@/assets/visualizations/enhanced_vs_baseline_vs_groundtruth/results/visualizations/improvement_distribution.png"
+import radarChartImg from "@/assets/visualizations/enhanced_vs_baseline_vs_groundtruth/results/visualizations/radar_chart.png"
+import threeWayComparisonImg from "@/assets/visualizations/enhanced_vs_baseline_vs_groundtruth/results/visualizations/three_way_comparison.png"
 
 const ComparisonAnalysis = () => {
   const [isRunning, setIsRunning] = useState(false)
@@ -13,69 +22,38 @@ const ComparisonAnalysis = () => {
   const [visualizationImages, setVisualizationImages] = useState([])
   const [loadingVisualizations, setLoadingVisualizations] = useState(false)
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api"
-
   useEffect(() => {
-    fetchResults()
-    fetchVisualizations()
+    loadLocalData()
   }, [])
 
-  const fetchVisualizations = async () => {
+  const loadLocalData = () => {
+    // Load results from local JSON file
+    try {
+      console.log("Loading comparison results from local file:", comparisonResults)
+      setResults(comparisonResults)
+    } catch (error) {
+      console.error("Error loading comparison results:", error)
+      setResults(null)
+    }
+
+    // Load visualization images
     setLoadingVisualizations(true)
     try {
-      const response = await fetch(`${API_BASE_URL}/visualizations/comparison/list?t=${Date.now()}`, {
-        cache: 'no-store',
-        headers: {
-          'Cache-Control': 'no-cache'
-        }
-      })
-      if (response.ok) {
-        const data = await response.json()
-        console.log("Comparison visualizations:", data)
-        setVisualizationImages(data.images || [])
-      } else {
-        console.warn(`Failed to fetch visualizations: ${response.status} ${response.statusText}`)
-        setVisualizationImages([])
-      }
+      const images = [
+        { name: "Category Comparison", path: categoryComparisonImg },
+        { name: "Component Comparison", path: componentComparisonImg },
+        { name: "Gap Analysis", path: gapAnalysisImg },
+        { name: "Improvement Distribution", path: improvementDistributionImg },
+        { name: "Radar Chart", path: radarChartImg },
+        { name: "Three Way Comparison", path: threeWayComparisonImg }
+      ]
+      console.log("Loaded comparison visualizations:", images)
+      setVisualizationImages(images)
     } catch (error) {
-      console.error("Error fetching visualizations:", error)
+      console.error("Error loading visualization images:", error)
       setVisualizationImages([])
     } finally {
       setLoadingVisualizations(false)
-    }
-  }
-
-  const fetchResults = async () => {
-    try {
-      // Add cache-busting query parameter
-      const response = await fetch(`${API_BASE_URL}/comparison/results?t=${Date.now()}`, {
-        cache: 'no-store',
-        headers: {
-          'Cache-Control': 'no-cache'
-        }
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const data = await response.json()
-      console.log("Comparison results data:", data)
-      // Handle both nested results and direct structure
-      // API returns {status: "success", results: {...}, report: {...}, detailed_results: [...]}
-      if (data.report || data.detailed_results) {
-        // Data is spread at top level, use it directly
-        setResults(data)
-      } else if (data.results && (data.results.report || data.results.detailed_results)) {
-        // Data is nested in results key
-        setResults(data.results)
-      } else if (data.results && Object.keys(data.results).length > 0) {
-        setResults(data.results)
-      } else {
-        setResults(null)
-      }
-      fetchVisualizations() // Refresh visualizations when results are fetched
-    } catch (error) {
-      console.error("Error fetching results:", error)
-      setResults(null)
     }
   }
 
@@ -103,7 +81,7 @@ const ComparisonAnalysis = () => {
         } else {
           setResults(null)
         }
-        fetchVisualizations() // Refresh visualizations after running
+        loadLocalData() // Refresh visualizations after running
       } else {
         setStatus("error")
         setMessage(data.message || "Comparison analysis failed")
@@ -195,7 +173,7 @@ const ComparisonAnalysis = () => {
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-semibold text-gray-100">Comparison Results</h2>
                   <button
-                    onClick={fetchResults}
+                    onClick={loadLocalData}
                     className="text-gray-400 hover:text-gray-100 transition-colors"
                     tabIndex={0}
                   >

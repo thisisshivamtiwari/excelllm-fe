@@ -3,6 +3,14 @@ import { Button } from "@/components/ui/button"
 import { FiPlay, FiRefreshCw, FiBarChart2, FiCheckCircle, FiAlertCircle, FiLoader } from "react-icons/fi"
 import BenchmarkVisualizations from "@/components/BenchmarkVisualizations"
 import VisualizationImages from "@/components/VisualizationImages"
+// Import local data files
+import benchmarkSummary from "@/assets/visualizations/llm_benchmarking/results/metrics/summary.json"
+// Import visualization images
+import categoryHeatmapImg from "@/assets/visualizations/llm_benchmarking/results/visualizations/category_heatmap.png"
+import latencyComparisonImg from "@/assets/visualizations/llm_benchmarking/results/visualizations/latency_comparison.png"
+import modelComparisonBarImg from "@/assets/visualizations/llm_benchmarking/results/visualizations/model_comparison_bar.png"
+import radarChartImg from "@/assets/visualizations/llm_benchmarking/results/visualizations/radar_chart.png"
+import scoreDistributionImg from "@/assets/visualizations/llm_benchmarking/results/visualizations/score_distribution.png"
 
 const Benchmarking = () => {
   const [isRunning, setIsRunning] = useState(false)
@@ -18,70 +26,37 @@ const Benchmarking = () => {
   const [visualizationImages, setVisualizationImages] = useState([])
   const [loadingVisualizations, setLoadingVisualizations] = useState(false)
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api"
-
   useEffect(() => {
-    fetchResults()
-    fetchVisualizations()
+    loadLocalData()
   }, [])
 
-  const fetchVisualizations = async () => {
+  const loadLocalData = () => {
+    // Load results from local JSON file
+    try {
+      console.log("Loading benchmark results from local file:", benchmarkSummary)
+      setResults(benchmarkSummary)
+    } catch (error) {
+      console.error("Error loading benchmark results:", error)
+      setResults(null)
+    }
+
+    // Load visualization images
     setLoadingVisualizations(true)
     try {
-      const response = await fetch(`${API_BASE_URL}/visualizations/benchmark/list?t=${Date.now()}`, {
-        cache: 'no-store',
-        headers: {
-          'Cache-Control': 'no-cache'
-        }
-      })
-      if (response.ok) {
-        const data = await response.json()
-        console.log("Benchmark visualizations:", data)
-        setVisualizationImages(data.images || [])
-      } else {
-        console.warn(`Failed to fetch visualizations: ${response.status} ${response.statusText}`)
-        setVisualizationImages([])
-      }
+      const images = [
+        { name: "Category Heatmap", path: categoryHeatmapImg },
+        { name: "Latency Comparison", path: latencyComparisonImg },
+        { name: "Model Comparison Bar", path: modelComparisonBarImg },
+        { name: "Radar Chart", path: radarChartImg },
+        { name: "Score Distribution", path: scoreDistributionImg }
+      ]
+      console.log("Loaded benchmark visualizations:", images)
+      setVisualizationImages(images)
     } catch (error) {
-      console.error("Error fetching visualizations:", error)
+      console.error("Error loading visualization images:", error)
       setVisualizationImages([])
     } finally {
       setLoadingVisualizations(false)
-    }
-  }
-
-  const fetchResults = async () => {
-    try {
-      // Add cache-busting query parameter
-      const response = await fetch(`${API_BASE_URL}/benchmark/results?t=${Date.now()}`, {
-        cache: 'no-store',
-        headers: {
-          'Cache-Control': 'no-cache'
-        }
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const data = await response.json()
-      console.log("Benchmark results data:", data)
-      // The API returns {status: "success", results: {results: [...], summary: {...}}}
-      // Check if results exists and has content
-      if (data.results && Object.keys(data.results).length > 0) {
-        setResults(data.results)
-      } else if (data.status === "not_found" || data.message) {
-        // Results file doesn't exist yet
-        setResults(null)
-      } else {
-        // Fallback: try to use data directly if it has results key
-        if (data.results && data.results.results) {
-          setResults(data.results)
-        } else {
-          setResults(null)
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching results:", error)
-      setResults(null)
     }
   }
 
@@ -116,7 +91,7 @@ const Benchmarking = () => {
         } else {
           setResults(null)
         }
-        fetchVisualizations() // Refresh visualizations after running
+        loadLocalData() // Refresh visualizations after running
       } else {
         setStatus("error")
         setMessage(data.message || "Benchmark failed")
@@ -262,7 +237,7 @@ const Benchmarking = () => {
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-semibold text-gray-100">Benchmark Results</h2>
                   <button
-                    onClick={fetchResults}
+                    onClick={loadLocalData}
                     className="text-gray-400 hover:text-gray-100 transition-colors"
                     tabIndex={0}
                   >

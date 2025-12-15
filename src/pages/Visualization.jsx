@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { FiBarChart2, FiTrendingUp, FiPieChart, FiRefreshCw, FiActivity, FiPackage, FiTool, FiBox, FiTable } from "react-icons/fi"
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, LineElement, PointElement, ArcElement, RadarController, RadialLinearScale, Title, Tooltip, Legend } from 'chart.js'
 import { Bar, Line, Pie, Doughnut, Radar } from 'react-chartjs-2'
@@ -20,27 +20,16 @@ ChartJS.register(
 )
 
 const Visualization = () => {
-  const [visualizationData, setVisualizationData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [visualizationData] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("Visualization feature is disabled. This feature needs to be migrated to use MongoDB with user authentication.")
   const [activeTab, setActiveTab] = useState('production')
-  const [existingFiles, setExistingFiles] = useState({})
+  const [existingFiles] = useState({})
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api"
 
   // API calls removed - feature disabled for multi-tenant SaaS migration
-  useEffect(() => {
-    // fetchVisualizationData()
-    // fetchExistingFiles()
-    setExistingFiles({})
-    setVisualizationData(null)
-    setError("Visualization feature is disabled. This feature needs to be migrated to use MongoDB with user authentication.")
-    setLoading(false)
-  }, [])
-
-  const fetchExistingFiles = async () => {
-    // Disabled - API call removed
-  }
+  // State is initialized directly in useState hooks above
 
   const fetchVisualizationData = async () => {
     // Disabled - API call removed
@@ -138,8 +127,8 @@ const Visualization = () => {
 
   // Render chart section
   const renderChartSection = (title, icon, children) => (
-    <div className="bg-gray-900/80 backdrop-blur-xl border border-gray-800/50 rounded-xl p-6 shadow-lg">
-      <h3 className="text-lg font-semibold text-gray-100 mb-4 flex items-center gap-2">
+    <div className="p-6 rounded-xl border shadow-lg backdrop-blur-xl bg-gray-900/80 border-gray-800/50">
+      <h3 className="flex gap-2 items-center mb-4 text-lg font-semibold text-gray-100">
         {icon}
         {title}
       </h3>
@@ -154,11 +143,11 @@ const Visualization = () => {
     const { by_product, trend, by_shift, by_line, downtime_by_line, target_vs_actual, efficiency_by_product } = visualizationData.production
 
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Production by Product - Bar Chart */}
         {renderChartSection(
           "Production by Product",
-          <FiBarChart2 className="h-5 w-5 text-blue-400" />,
+          <FiBarChart2 className="w-5 h-5 text-blue-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -179,7 +168,7 @@ const Visualization = () => {
         {/* Production Trend - Line Chart */}
         {renderChartSection(
           "Production Trend (Last 30 Days)",
-          <FiTrendingUp className="h-5 w-5 text-green-400" />,
+          <FiTrendingUp className="w-5 h-5 text-green-400" />,
           <div className="h-80">
             <Line
               data={{
@@ -204,7 +193,7 @@ const Visualization = () => {
         {/* Production by Shift - Pie Chart */}
         {renderChartSection(
           "Production Distribution by Shift",
-          <FiPieChart className="h-5 w-5 text-purple-400" />,
+          <FiPieChart className="w-5 h-5 text-purple-400" />,
           <div className="h-80">
             <Pie
               data={{
@@ -224,7 +213,7 @@ const Visualization = () => {
         {/* Production by Line - Doughnut Chart */}
         {renderChartSection(
           "Production by Line/Machine",
-          <FiActivity className="h-5 w-5 text-cyan-400" />,
+          <FiActivity className="w-5 h-5 text-cyan-400" />,
           <div className="h-80">
             <Doughnut
               data={{
@@ -244,7 +233,7 @@ const Visualization = () => {
         {/* Downtime Analysis - Bar Chart */}
         {renderChartSection(
           "Downtime by Line (Minutes)",
-          <FiTool className="h-5 w-5 text-red-400" />,
+          <FiTool className="w-5 h-5 text-red-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -265,7 +254,7 @@ const Visualization = () => {
         {/* Target vs Actual - Bar Chart */}
         {renderChartSection(
           "Target vs Actual Production",
-          <FiBarChart2 className="h-5 w-5 text-yellow-400" />,
+          <FiBarChart2 className="w-5 h-5 text-yellow-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -286,7 +275,7 @@ const Visualization = () => {
         {/* Efficiency by Product - Radar Chart */}
         {renderChartSection(
           "Efficiency by Product (%)",
-          <FiActivity className="h-5 w-5 text-indigo-400" />,
+          <FiActivity className="w-5 h-5 text-indigo-400" />,
           <div className="h-80">
             <Radar
               data={{
@@ -318,11 +307,11 @@ const Visualization = () => {
     const { defects_by_type, pass_rate_by_product, quality_trend, defects_by_product, rework_by_product } = visualizationData.quality
 
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Defects by Type - Pie Chart */}
         {renderChartSection(
           "Defects by Type",
-          <FiPieChart className="h-5 w-5 text-red-400" />,
+          <FiPieChart className="w-5 h-5 text-red-400" />,
           <div className="h-80">
             <Pie
               data={{
@@ -342,7 +331,7 @@ const Visualization = () => {
         {/* Pass Rate by Product - Bar Chart */}
         {renderChartSection(
           "Pass Rate by Product (%)",
-          <FiBarChart2 className="h-5 w-5 text-green-400" />,
+          <FiBarChart2 className="w-5 h-5 text-green-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -373,7 +362,7 @@ const Visualization = () => {
         {/* Quality Trend - Line Chart */}
         {renderChartSection(
           "Quality Trend (Last 30 Days)",
-          <FiTrendingUp className="h-5 w-5 text-blue-400" />,
+          <FiTrendingUp className="w-5 h-5 text-blue-400" />,
           <div className="h-80">
             <Line
               data={{
@@ -408,7 +397,7 @@ const Visualization = () => {
         {/* Defects by Product - Bar Chart */}
         {renderChartSection(
           "Total Defects by Product",
-          <FiBarChart2 className="h-5 w-5 text-orange-400" />,
+          <FiBarChart2 className="w-5 h-5 text-orange-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -429,7 +418,7 @@ const Visualization = () => {
         {/* Rework Analysis - Doughnut Chart */}
         {renderChartSection(
           "Rework Count by Product",
-          <FiActivity className="h-5 w-5 text-purple-400" />,
+          <FiActivity className="w-5 h-5 text-purple-400" />,
           <div className="h-80">
             <Doughnut
               data={{
@@ -449,7 +438,7 @@ const Visualization = () => {
         {/* Pass Rate Radar */}
         {renderChartSection(
           "Quality Performance Radar",
-          <FiActivity className="h-5 w-5 text-cyan-400" />,
+          <FiActivity className="w-5 h-5 text-cyan-400" />,
           <div className="h-80">
             <Radar
               data={{
@@ -481,11 +470,11 @@ const Visualization = () => {
     const { by_type, downtime_by_machine, cost_by_machine, maintenance_trend, cost_trend } = visualizationData.maintenance
 
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Maintenance by Type - Pie Chart */}
         {renderChartSection(
           "Maintenance Activities by Type",
-          <FiPieChart className="h-5 w-5 text-blue-400" />,
+          <FiPieChart className="w-5 h-5 text-blue-400" />,
           <div className="h-80">
             <Pie
               data={{
@@ -505,7 +494,7 @@ const Visualization = () => {
         {/* Downtime by Machine - Bar Chart */}
         {renderChartSection(
           "Downtime by Machine (Hours)",
-          <FiBarChart2 className="h-5 w-5 text-red-400" />,
+          <FiBarChart2 className="w-5 h-5 text-red-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -526,7 +515,7 @@ const Visualization = () => {
         {/* Cost by Machine - Bar Chart */}
         {renderChartSection(
           "Maintenance Cost by Machine (₹)",
-          <FiBarChart2 className="h-5 w-5 text-yellow-400" />,
+          <FiBarChart2 className="w-5 h-5 text-yellow-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -547,7 +536,7 @@ const Visualization = () => {
         {/* Maintenance Trend - Line Chart */}
         {renderChartSection(
           "Maintenance Activity Trend",
-          <FiTrendingUp className="h-5 w-5 text-green-400" />,
+          <FiTrendingUp className="w-5 h-5 text-green-400" />,
           <div className="h-80">
             <Line
               data={{
@@ -572,7 +561,7 @@ const Visualization = () => {
         {/* Cost Trend - Line Chart */}
         {renderChartSection(
           "Maintenance Cost Trend (₹)",
-          <FiTrendingUp className="h-5 w-5 text-purple-400" />,
+          <FiTrendingUp className="w-5 h-5 text-purple-400" />,
           <div className="h-80">
             <Line
               data={{
@@ -597,7 +586,7 @@ const Visualization = () => {
         {/* Machine Performance Radar */}
         {renderChartSection(
           "Machine Reliability (Inverse Downtime)",
-          <FiActivity className="h-5 w-5 text-cyan-400" />,
+          <FiActivity className="w-5 h-5 text-cyan-400" />,
           <div className="h-80">
             <Radar
               data={{
@@ -629,11 +618,11 @@ const Visualization = () => {
     const { stock_by_material, consumption_by_material, wastage_by_material, stock_trend, cost_by_supplier } = visualizationData.inventory
 
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Stock by Material - Bar Chart */}
         {renderChartSection(
           "Current Stock by Material (Kg)",
-          <FiBarChart2 className="h-5 w-5 text-blue-400" />,
+          <FiBarChart2 className="w-5 h-5 text-blue-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -654,7 +643,7 @@ const Visualization = () => {
         {/* Consumption by Material - Doughnut Chart */}
         {renderChartSection(
           "Material Consumption Distribution",
-          <FiPieChart className="h-5 w-5 text-green-400" />,
+          <FiPieChart className="w-5 h-5 text-green-400" />,
           <div className="h-80">
             <Doughnut
               data={{
@@ -674,7 +663,7 @@ const Visualization = () => {
         {/* Wastage by Material - Bar Chart */}
         {renderChartSection(
           "Wastage by Material (Kg)",
-          <FiBarChart2 className="h-5 w-5 text-red-400" />,
+          <FiBarChart2 className="w-5 h-5 text-red-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -695,7 +684,7 @@ const Visualization = () => {
         {/* Stock Trend - Line Chart */}
         {renderChartSection(
           "Stock Level Trend (Last 30 Days)",
-          <FiTrendingUp className="h-5 w-5 text-purple-400" />,
+          <FiTrendingUp className="w-5 h-5 text-purple-400" />,
           <div className="h-80">
             <Line
               data={{
@@ -720,7 +709,7 @@ const Visualization = () => {
         {/* Cost by Supplier - Bar Chart */}
         {renderChartSection(
           "Average Unit Cost by Supplier (₹)",
-          <FiBarChart2 className="h-5 w-5 text-yellow-400" />,
+          <FiBarChart2 className="w-5 h-5 text-yellow-400" />,
           <div className="h-80">
             <Bar
               data={{
@@ -741,7 +730,7 @@ const Visualization = () => {
         {/* Material Stock Radar */}
         {renderChartSection(
           "Material Stock Levels Radar",
-          <FiActivity className="h-5 w-5 text-cyan-400" />,
+          <FiActivity className="w-5 h-5 text-cyan-400" />,
           <div className="h-80">
             <Radar
               data={{
@@ -767,11 +756,11 @@ const Visualization = () => {
   }
 
   const tabs = [
-    { id: 'production', label: 'Production', icon: <FiActivity className="h-4 w-4" /> },
-    { id: 'quality', label: 'Quality Control', icon: <FiPieChart className="h-4 w-4" /> },
-    { id: 'maintenance', label: 'Maintenance', icon: <FiTool className="h-4 w-4" /> },
-    { id: 'inventory', label: 'Inventory', icon: <FiBox className="h-4 w-4" /> },
-    { id: 'data', label: 'Data Tables', icon: <FiTable className="h-4 w-4" /> }
+    { id: 'production', label: 'Production', icon: <FiActivity className="w-4 h-4" /> },
+    { id: 'quality', label: 'Quality Control', icon: <FiPieChart className="w-4 h-4" /> },
+    { id: 'maintenance', label: 'Maintenance', icon: <FiTool className="w-4 h-4" /> },
+    { id: 'inventory', label: 'Inventory', icon: <FiBox className="w-4 h-4" /> },
+    { id: 'data', label: 'Data Tables', icon: <FiTable className="w-4 h-4" /> }
   ]
 
   // Get list of available files for data viewer
@@ -782,10 +771,10 @@ const Visualization = () => {
   if (loading) {
     return (
       <div className="p-4 md:p-6 lg:p-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-center h-96">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex justify-center items-center h-96">
             <div className="text-center">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mb-4"></div>
+              <div className="inline-block mb-4 w-12 h-12 rounded-full border-b-2 border-blue-500 animate-spin"></div>
               <p className="text-gray-400">Loading visualizations...</p>
             </div>
           </div>
@@ -797,12 +786,12 @@ const Visualization = () => {
   if (error) {
     return (
       <div className="p-4 md:p-6 lg:p-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="bg-red-900/20 border border-red-800/50 rounded-lg p-6 text-center">
-            <p className="text-red-400 mb-4">Error loading visualizations: {error}</p>
+        <div className="mx-auto max-w-7xl">
+          <div className="p-6 text-center rounded-lg border bg-red-900/20 border-red-800/50">
+            <p className="mb-4 text-red-400">Error loading visualizations: {error}</p>
             <button
               onClick={fetchVisualizationData}
-              className="px-4 py-2 bg-red-800/50 hover:bg-red-800 border border-red-700 rounded-lg text-gray-300 transition-colors"
+              className="px-4 py-2 text-gray-300 rounded-lg border border-red-700 transition-colors bg-red-800/50 hover:bg-red-800"
             >
               Retry
             </button>
@@ -817,10 +806,10 @@ const Visualization = () => {
       <div className="max-w-[1600px] mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center justify-between">
+          <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-3xl font-bold text-gray-100 mb-2 flex items-center gap-2">
-                <FiBarChart2 className="h-8 w-8" />
+              <h1 className="flex gap-2 items-center mb-2 text-3xl font-bold text-gray-100">
+                <FiBarChart2 className="w-8 h-8" />
                 Data Visualizations
               </h1>
               <p className="text-gray-400">
@@ -829,17 +818,17 @@ const Visualization = () => {
             </div>
             <button
               onClick={fetchVisualizationData}
-              className="px-4 py-2 bg-gray-800/50 hover:bg-gray-800 border border-gray-700 rounded-lg text-gray-300 transition-colors flex items-center gap-2"
+              className="flex gap-2 items-center px-4 py-2 text-gray-300 rounded-lg border border-gray-700 transition-colors bg-gray-800/50 hover:bg-gray-800"
               tabIndex={0}
             >
-              <FiRefreshCw className="h-4 w-4" />
+              <FiRefreshCw className="w-4 h-4" />
               Refresh
             </button>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="mb-6 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 mb-6">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -858,21 +847,21 @@ const Visualization = () => {
 
         {/* Stats Cards */}
         {activeTab === 'data' && Object.keys(existingFiles).length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div className="grid grid-cols-1 gap-4 mb-6 md:grid-cols-2 lg:grid-cols-4">
             {Object.entries(existingFiles).map(([fileName, fileInfo]) => {
               if (!fileInfo.exists) return null
               return (
                 <div
                   key={fileName}
-                  className="bg-gray-900/80 backdrop-blur-xl border border-gray-800/50 rounded-lg p-6 shadow-lg"
+                  className="p-6 rounded-lg border shadow-lg backdrop-blur-xl bg-gray-900/80 border-gray-800/50"
                 >
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex justify-between items-center mb-2">
                     <h3 className="text-sm font-medium text-gray-400">
                       {fileName.replace(".csv", "").replace("_", " ").replace(/\b\w/g, (l) => l.toUpperCase())}
                     </h3>
-                    <FiTable className="h-5 w-5 text-gray-500" />
+                    <FiTable className="w-5 h-5 text-gray-500" />
                   </div>
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex gap-2 items-baseline">
                     <span className="text-3xl font-bold text-gray-100">
                       {fileInfo.rows?.toLocaleString() || 0}
                     </span>
@@ -900,7 +889,7 @@ const Visualization = () => {
               {availableFiles.length > 0 ? (
                 <div>
                   <div className="mb-4">
-                    <h2 className="text-xl font-semibold text-gray-100 mb-1">
+                    <h2 className="mb-1 text-xl font-semibold text-gray-100">
                       Interactive Data Explorer
                     </h2>
                     <p className="text-sm text-gray-400">
@@ -910,15 +899,15 @@ const Visualization = () => {
                   <DataViewer fileNames={availableFiles} API_BASE_URL={API_BASE_URL} />
                 </div>
               ) : (
-                <div className="bg-gray-900/80 backdrop-blur-xl border border-gray-800/50 rounded-lg p-12 shadow-lg text-center">
-                  <FiTable className="h-16 w-16 text-gray-600 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-gray-300 mb-2">No Data Available</h3>
-                  <p className="text-gray-400 mb-6">
+                <div className="p-12 text-center rounded-lg border shadow-lg backdrop-blur-xl bg-gray-900/80 border-gray-800/50">
+                  <FiTable className="mx-auto mb-4 w-16 h-16 text-gray-600" />
+                  <h3 className="mb-2 text-xl font-semibold text-gray-300">No Data Available</h3>
+                  <p className="mb-6 text-gray-400">
                     Generate or upload data files to view them here
                   </p>
                   <a
                     href="/data-generator"
-                    className="inline-block px-6 py-3 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg text-gray-300 transition-colors"
+                    className="inline-block px-6 py-3 text-gray-300 bg-gray-800 rounded-lg border border-gray-700 transition-colors hover:bg-gray-700"
                   >
                     Go to Data Generator
                   </a>
